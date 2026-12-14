@@ -6,7 +6,7 @@
 const cv=document.getElementById('game');
 if(!cv)return;
 const ctx=cv.getContext('2d');
-const S=3;            // schermpixels per spelpixel
+let S=3;              // schermpixels per spelpixel (groeit mee met het scherm)
 const H=64;           // hoogte in spelpixels
 const GROUND=H-9;     // y van de grond
 const BOY_X=16;
@@ -98,6 +98,7 @@ document.addEventListener('lich-avatar',()=>{readColors();draw()});
 new MutationObserver(()=>{readColors();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const CUR=()=>window.LICH_CUR||'€';
 document.addEventListener('lich-currency',()=>{try{draw()}catch(e){}});
+const LL=s=>window.LICH_L?window.LICH_L(s):s;
 const NM=()=>window.LICH&&LICH.names?LICH.names():{boy:'Mr. Kaching',girl:'Penny'};
 const CONFETTI=()=>[C.y,C.accent,C.D,'#3b6fd6',C.warn];
 
@@ -121,6 +122,10 @@ reset();
 
 function resize(){
   const w=Math.max(240,cv.clientWidth||600);
+  // zo groot als past: max. de helft van de schermhoogte, met genoeg speelbaan om op tijd te springen
+  const minW=w<500?105:150;
+  S=Math.max(2,Math.min(6,Math.floor(Math.min(innerHeight*.5,420)/H),Math.floor(w/minW)));
+  cv.style.height=(H*S)+'px';
   W=Math.floor(w/S);
   cv.width=W*S;cv.height=H*S;
   ctx.imageSmoothingEnabled=false;
@@ -225,7 +230,7 @@ function updateRun(dt){
   const bb={x:BOY_X+3,y:boy.y+1,w:6,h:15};
   for(const c of coins){if(!c.got&&hit(bb,{x:c.x,y:c.y,w:8,h:8})){
     c.got=true;euros++;pulse=1;pops.push({x:c.x,y:c.y,life:40});burst(c.x+4,c.y+4,8,[C.y,C.Y,'#fff2b0'],1.2);
-    if(euros%10===0){burst(W/2,8,34,CONFETTI(),2.2,.06);banner={text:CUR()+' '+euros+'! Lekker rijk!',life:80}}
+    if(euros%10===0){burst(W/2,8,34,CONFETTI(),2.2,.06);banner={text:CUR()+' '+euros+LL('! Lekker rijk!'),life:80}}
   }}
   for(const o of obstacles){if(hit(bb,{x:o.x+1,y:GROUND-o.h+1,w:o.w-2,h:o.h-1})){gameOver(o);return}}
 }
@@ -234,7 +239,7 @@ function gameOver(o){
   burst(o.x+5,GROUND-o.h/2,22,[C.paper,C.paper,C.bad,C.muted],1.8,.07);
   if(euros>best){best=euros;try{localStorage.setItem('bb-eurojager-best',String(best))}catch(e){}}
   document.dispatchEvent(new CustomEvent('lich-score',{detail:{euros,meters:Math.floor(dist/10)}}));
-  girl={x:W+6,step:0,arrived:false};comfort=COMFORT[Math.floor(Math.random()*COMFORT.length)];heartT=10;
+  girl={x:W+6,step:0,arrived:false};comfort=LL(COMFORT[Math.floor(Math.random()*COMFORT.length)]);heartT=10;
 }
 function updateOver(dt){
   if(!boy.ground){boy.vy+=.17*dt;boy.y+=boy.vy*dt;if(boy.y>=GROUND-16){boy.y=GROUND-16;boy.vy=0;boy.ground=true;boy.squash=6;dust(BOY_X+6,GROUND-1,5)}}
@@ -307,22 +312,22 @@ function draw(){
   }
   ctx.restore();
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life/20);text('+'+CUR()+'1',(p.x+4)*S,p.y*S,13,C.accent,'center');ctx.globalAlpha=1}
-  // scorebord
-  text(CUR()+' '+euros,12,10-pulse*3,20+pulse*8,pulse>.3?C.accent:C.ink);
-  text(Math.floor(dist/10)+' m',12,36,12,C.muted);
+  // scorebord (niet bij game over: dan staat de score in de grote tekst)
+  const narrow=cv.width<480,big=narrow?15:18,small=narrow?11.5:13;
+  if(mode!=='over'){text(CUR()+' '+euros,12,10-pulse*3,20+pulse*8,pulse>.3?C.accent:C.ink);text(Math.floor(dist/10)+' m',12,36,12,C.muted)}
   if(banner){const a=Math.min(1,banner.life/20);ctx.globalAlpha=a;text(banner.text,cv.width/2,14+(1-a)*-10,20,C.accent,'center');ctx.globalAlpha=1}
   if(mode==='idle'){
-    text('Help '+NM().boy+' zoveel mogelijk munten te vangen',cv.width/2,cv.height/2-26,18,C.ink,'center');
-    text('Klik of druk op spatie om te springen',cv.width/2,cv.height/2-2,13,C.muted,'center');
+    text(narrow?LL('Vang zoveel mogelijk munten!'):LL('Help ')+NM().boy+LL(' zoveel mogelijk munten te vangen'),cv.width/2,cv.height/2-26,big,C.ink,'center');
+    text(narrow?LL('Tik om te springen'):LL('Klik of druk op spatie om te springen'),cv.width/2,cv.height/2-2,small,C.muted,'center');
   }else if(mode==='over'){
-    text('Failliet! '+NM().boy+' ving '+CUR()+' '+euros,cv.width/2,10,18,C.bad,'center');
-    text('Klik of druk op spatie om opnieuw te spelen',cv.width/2,34,13,C.muted,'center');
+    text(narrow?LL('Failliet! ')+CUR()+' '+euros:LL('Failliet! ')+NM().boy+LL(' ving ')+CUR()+' '+euros,cv.width/2,10,big,C.bad,'center');
+    text(narrow?LL('Tik om opnieuw te spelen'):LL('Klik of druk op spatie om opnieuw te spelen'),cv.width/2,34,small,C.muted,'center');
     if(girl&&girl.arrived)drawBubble((girl.x+4)*S,(GROUND-18)*S-40,NM().girl+': '+comfort);
   }
 }
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();draw()});
-new ResizeObserver(resize).observe(cv);
+new ResizeObserver(resize).observe(cv);addEventListener('resize',resize);
 // Alleen animeren als het spel in beeld is (spaart je processor).
 let inView=true;
 const upd=()=>{visible=inView&&!document.hidden;if(visible)ensureLoop()};

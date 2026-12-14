@@ -106,7 +106,7 @@ function icon(name,color,size){
 }
 function figure(which,size){
   const rows=which==='girl'?styleGirl(GIRL):styleBoy(which==='cheer'?BOY_CHEER:which==='sad'?BOY_SAD:BOY);
-  const nm=names();const label=which==='girl'?nm.girl:which==='cheer'?nm.boy+' juicht':which==='sad'?nm.boy+' kijkt verdrietig':nm.boy;
+  const nm=names(),LL=s=>window.LICH_L?window.LICH_L(s):s;const label=which==='girl'?nm.girl:which==='cheer'?nm.boy+LL(' juicht'):which==='sad'?nm.boy+LL(' kijkt verdrietig'):nm.boy;
   const col=figColors('var(--accent)');
   return svgFromRows(rows,ch=>col[ch],size||72,label);
 }
