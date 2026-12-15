@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lich">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="lich-icoon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* thema meteen toepassen, zonder flits */try{var t=JSON.parse(localStorage.getItem("bb-theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>Lich</title>
@@ -51,7 +51,7 @@ button{cursor:pointer}
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em}
-.brand svg{width:30px;height:30px;flex:none}
+.brand img{width:34px;height:34px;flex:none;border-radius:9px;image-rendering:pixelated;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px}
 .tabs a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:13px;transition:background .2s,color .2s}
 .tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
@@ -673,7 +673,7 @@ body{margin:0}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="21" rx="5" fill="var(--accent)"/><rect x="3" y="11" width="26" height="4" fill="var(--accent-ink)" opacity=".35"/><circle cx="23" cy="21" r="2.6" fill="var(--accent-ink)"/></svg>
+      <img src="icon.png" alt="" aria-hidden="true">
       <span class="brandname">Lich<small>laughing rich</small></span>
     </div>
     <nav class="tabs" aria-label="Weergave">
